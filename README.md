@@ -16,7 +16,7 @@ Downloads for Windows, macOS, and Linux · video tutorial · full feature tour �
 
 </div>
 
-ReadLynx is a free, source-available desktop reading and writing app for Windows, macOS, and Linux. It brings your library, a distraction-free reader, a long-form editor, and AI-powered translation together in a single offline-first window.
+ReadLynx is a free, open-source desktop reading and writing app for Windows, macOS, and Linux. It brings your library, a distraction-free reader, a long-form editor, and AI-powered translation together in a single offline-first window.
 
 ## Why ReadLynx?
 
@@ -114,18 +114,7 @@ npm run dev
 
 ## License
 
-ReadLynx is licensed under the **Business Source License 1.1 (BUSL-1.1)**. See [`LICENSE`](./LICENSE) for the full text and [`NOTICE`](./NOTICE) for attribution terms.
-
-In plain terms:
-
-- **Free to use.** Personal, educational, research, and internal use costs nothing. You may run it, modify it, and redistribute it freely.
-- **No monetization without permission.** You may not build, sell, license, or offer for subscription any paid product or service from this work — unless ReadLynx is credited as the origin *and* Regestea has given you written permission.
-- **Attribution required.** Keep the license and copyright notices intact in anything you redistribute, and credit ReadLynx as the origin.
-- **Naming is fine.** Referring to ReadLynx by name, for attribution or to state compatibility, is explicitly allowed.
-- **Ownership stays with the author.** All rights — source, design, interface, icons, and trademarks — remain the property of Regestea.
-- **Change date: 2028-10-10.** After that date the terms may change under the Regestea Commercial License.
-
-This is a *source-available* license, not an OSI-approved open source license. If you need a different arrangement, contact the author.
+ReadLynx is licensed under the **MIT License**. See [`LICENSE`](./LICENSE) for the full text. If you distribute a derivative work, please credit **ReadLynx** as the source of the original project; see [`NOTICE`](./NOTICE).
 
 ## Acknowledgements
 

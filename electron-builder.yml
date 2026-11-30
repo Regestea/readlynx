@@ -1,6 +1,6 @@
 appId: com.readlynx.app
 productName: ReadLynx
-copyright: Copyright (c) 2026 Regestea. Licensed under BUSL-1.1
+copyright: Copyright (c) 2026 Regestea. Licensed under the MIT License
 
 directories:
   output: release
