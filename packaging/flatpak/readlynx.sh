@@ -9,4 +9,4 @@
 # TMPDIR keeps Electron's scratch files in the per-app runtime dir instead of
 # the shared /tmp.
 export TMPDIR="$XDG_RUNTIME_DIR/app/$FLATPAK_ID"
-exec zypak-wrapper /app/lib/io.github.regestea.ReadLynx/readlynx "$@"
+exec zypak-wrapper.sh /app/lib/io.github.regestea.ReadLynx/readlynx "$@"

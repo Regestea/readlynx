@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.regestea.ReadLynx</id>
+  <name>ReadLynx</name>
+  <summary>A modern reading app for PDF, EPUB and Markdown</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="regestea">
+    <name>Regestea</name>
+  </developer>
+  <description>
+    <p>
+      ReadLynx is a free, open-source reading and writing app for PDF, EPUB
+      and Markdown files. Everything you import stays in a local library on
+      your machine — no account, no cloud, no tracking.
+    </p>
+    <ul>
+      <li>Read PDF, EPUB and Markdown with font, spacing and theme controls</li>
+      <li>A local library with search, favorites and reading statistics</li>
+      <li>Translate books with your own AI provider, including OCR for scans</li>
+      <li>Export to PDF, DOCX, EPUB, HTML or Markdown</li>
+      <li>A long-form editor with page layout for notes and manuscripts</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.regestea.ReadLynx.desktop</launchable>
+  <url type="homepage">https://github.com/Regestea/readlynx</url>
+  <url type="bugtracker">https://github.com/Regestea/readlynx/issues</url>
+  <provides>
+    <binary>readlynx</binary>
+  </provides>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.0.0" date="2026-12-13"/>
+  </releases>
+</component>
