@@ -42,10 +42,13 @@ function addToLibrarySwitch(settings: AppSettingsEntity, sourceType: BookSourceT
  *   (remembering the new pick location when it changed). If that book was a
  *   temporary session copy and the user asked to keep the file, it is
  *   promoted into the library first (getting its PDF cover too).
- * - Same pick location but changed content → replace the stored copy,
- *   drop stale translations and reset the reading position (same book).
- * - Otherwise → import as a reading book (title = file name) and open it.
- *   PDFs get their cover captured afterwards via {@link PdfCoverJob}.
+ * - Anything else → a *different* book: import it as a reading book
+ *   (title = file name, suffixed "(2)"/"(3)"… when that title is taken)
+ *   and open it. This includes a changed file at the same pick location:
+ *   the previous book keeps its imported snapshot, translations and
+ *   reading position, so reopening an edited file never overwrites what
+ *   was already read. PDFs get their cover captured afterwards via
+ *   {@link PdfCoverJob}.
  *
  * Whether a brand-new import joins the library follows the keep checkbox in
  * the open dialog, seeded with the file type's "add to library" switch in
@@ -123,63 +126,18 @@ export function useExternalFileOpen(handlers: ExternalOpenHandlers) {
       return;
     }
 
-    // 3. Same origin path but new content → the file was edited outside.
-    const byOrigin = await bridge.db.findBookByOriginalPath(sourcePath).catch(() => null);
-    if (byOrigin) {
-      if (addToLibrary && byOrigin.temporary === 1) {
-        const promoted = await bridge.db
-          .setBookTemporary(byOrigin.bookId, false)
-          .catch(() => false);
-        if (promoted && byOrigin.sourceType === "pdf") {
-          setCoverJob({
-            bookId: byOrigin.bookId,
-            title: bookTitleFromPath(sourcePath),
-            storedPath: byOrigin.filePath,
-            key: Date.now(),
-          });
-        }
-        if (promoted) notifyLibraryChanged();
-      }
-      let storedPath = byOrigin.filePath;
-      const replaced = await bridge.replaceSource({ storedPath, sourcePath }).catch(() => false);
-      if (!replaced) {
-        // Stored copy is gone (or unreadable source) — re-import fresh and
-        // keep pointing the same book at the new copy.
-        const reimported = await bridge
-          .importSource({ sourcePath, sourceType })
-          .catch(() => null);
-        if (!reimported) return;
-        storedPath = reimported;
-      }
-      await bridge.db
-        .refreshBookSource({
-          bookId: byOrigin.bookId,
-          sourcePath: storedPath,
-          fileHash,
-          fileSize,
-          originalPath: sourcePath,
-        })
-        .catch(() => false);
-      await bridge.db.markReadingStateOpened(byOrigin.bookId).catch(() => false);
-      open(byOrigin.bookId);
-      if (byOrigin.sourceType === "pdf") {
-        const info = await bridge.db.getBook(byOrigin.bookId).catch(() => null);
-        setCoverJob({
-          bookId: byOrigin.bookId,
-          title: info?.book.title ?? bookTitleFromPath(sourcePath),
-          storedPath,
-          key: Date.now(),
-        });
-      }
-      return;
-    }
-
-    // 4. Brand-new file → import + open. With the type's switch off it
-    //    becomes a session-only book: it reads the same, but the shelf and
-    //    the stats never see it, and it is purged at the next launch.
+    // 3. Brand-new content → import + open as its own book. A changed file
+    //    at the same pick location lands here too: the previous book keeps
+    //    the copy imported from it, so nothing is overwritten. With the
+    //    type's switch off it becomes a session-only book: it reads the
+    //    same, but the shelf and the stats never see it, and it is purged
+    //    at the next launch.
+    const baseTitle = bookTitleFromPath(sourcePath).trim() || "Untitled";
+    // A file edited outside the app arrives under the same name, so the
+    // shelf would otherwise grow a second card with an identical label.
+    const title = await bridge.db.uniqueBookTitle(baseTitle).catch(() => baseTitle);
     const imported = await bridge.importSource({ sourcePath, sourceType }).catch(() => null);
     if (!imported) return;
-    const title = bookTitleFromPath(sourcePath).trim() || "Untitled";
     const result = await bridge.db
       .createReadingBook({
         title,

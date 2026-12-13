@@ -39,7 +39,6 @@ contextBridge.exposeInMainWorld("readlynx", {
   pickFile: (options) => ipcRenderer.invoke("fs:pick-file", options),
   importSource: (options) => ipcRenderer.invoke("fs:import-source", options),
   fileIdentity: (sourcePath) => ipcRenderer.invoke("fs:file-identity", sourcePath),
-  replaceSource: (options) => ipcRenderer.invoke("fs:replace-source", options),
   deleteStoredSource: (storedPath) => ipcRenderer.invoke("fs:delete-stored-source", storedPath),
   /** OS "Open with" delivery: pushed while running, pulled on cold start. */
   onOpenFile: (callback) => {
@@ -80,9 +79,7 @@ contextBridge.exposeInMainWorld("readlynx", {
     createReadingBook: (payload) => ipcRenderer.invoke("db:create-reading-book", payload),
     findBookBySourceHash: (fileHash, fileSize) =>
       ipcRenderer.invoke("db:find-book-by-source-hash", { fileHash, fileSize }),
-    findBookByOriginalPath: (originalPath) =>
-      ipcRenderer.invoke("db:find-book-by-original-path", originalPath),
-    refreshBookSource: (payload) => ipcRenderer.invoke("db:refresh-book-source", payload),
+    uniqueBookTitle: (base) => ipcRenderer.invoke("db:book-unique-title", base),
     updateBookOriginalPath: (bookId, originalPath) =>
       ipcRenderer.invoke("db:update-book-original-path", { bookId, originalPath }),
     saveDocument: (payload) => ipcRenderer.invoke("db:save-document", payload),

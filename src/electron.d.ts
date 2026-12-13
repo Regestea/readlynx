@@ -8,7 +8,6 @@ import type {
   GetBookResult,
   ReadingProgressRow,
   ReadingWeekSummary,
-  RefreshBookSourcePayload,
   RendererCleanupEvent,
   SaveDocumentPayload,
   UpdateBookPayload,
@@ -80,8 +79,6 @@ declare global {
       }): Promise<string | null>;
       /** Byte size + streaming sha256 of an outside file (dedupe key). */
       fileIdentity(sourcePath: string): Promise<{ fileSize: number; fileHash: string } | null>;
-      /** Overwrites an imported `books/<uuid>` copy with fresh outside bytes. */
-      replaceSource(options: { storedPath: string; sourcePath: string }): Promise<boolean>;
       /** Deletes an imported `books/<uuid>` copy whose book row never landed
        *  (create failure) so the store keeps no orphan file. */
       deleteStoredSource(storedPath: string): Promise<boolean>;
@@ -137,8 +134,9 @@ declare global {
           fileHash: string,
           fileSize: number,
         ): Promise<BookSourceLookupResult | null>;
-        findBookByOriginalPath(originalPath: string): Promise<BookSourceLookupResult | null>;
-        refreshBookSource(payload: RefreshBookSourcePayload): Promise<boolean>;
+        /** First title derived from `base` that no book holds yet
+         *  (`base (2)`, `base (3)`…). */
+        uniqueBookTitle(base: string): Promise<string>;
         updateBookOriginalPath(bookId: string, originalPath: string): Promise<boolean>;
         saveDocument(payload: SaveDocumentPayload): Promise<{ documentId: string } | null>;
         listBooks(): Promise<BookListItem[]>;

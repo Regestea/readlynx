@@ -58,16 +58,6 @@ export interface BookSourceLookupResult {
   temporary: number;
 }
 
-/** Payload of `db:refresh-book-source`: the book keeps its id/title, but
- *  its stored copy and identity are replaced (the outside file changed). */
-export interface RefreshBookSourcePayload {
-  bookId: string;
-  sourcePath: string;
-  fileHash: string | null;
-  fileSize: number | null;
-  originalPath: string | null;
-}
-
 /** Cleanup journal event kinds. Every event describes work outside this
  *  database (store files, renderer localStorage) whose references were
  *  removed in the same transaction that recorded the event; a replay pass

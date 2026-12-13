@@ -55,6 +55,24 @@ export class BookRepository {
       | undefined;
   }
 
+  /** First title derived from `base` no book holds yet: `base`, then
+   *  `base (2)`, `base (3)`… Session-only imports count too, so a kept
+   *  duplicate opened later in the same session still gets a distinct
+   *  label. Used when a file edited outside the app is imported again
+   *  under its original file name. */
+  uniqueTitle(base: string): string {
+    const taken = new Set(
+      (this.db.prepare("SELECT title FROM Books").all() as Array<{ title: string }>).map(
+        (row) => row.title,
+      ),
+    );
+    if (!taken.has(base)) return base;
+    for (let suffix = 2; ; suffix += 1) {
+      const candidate = `${base} (${suffix})`;
+      if (!taken.has(candidate)) return candidate;
+    }
+  }
+
   /** Pins or unpins a book. Pinning stamps `pinnedAt` (newest pins first
    *  on the Pinned shelf); unpinning clears it. Returns false when the book
    *  does not exist. */

@@ -31,13 +31,7 @@ export function registerDbIpc(db: DbWorkerClient) {
     db.findBookBySourceHash(payload.fileHash, payload.fileSize),
   );
 
-  handle("db:find-book-by-original-path", (_event, originalPath: string) =>
-    db.findBookByOriginalPath(originalPath),
-  );
-
-  handle("db:refresh-book-source", (_event, payload) =>
-    db.refreshBookSource(payload),
-  );
+  handle("db:book-unique-title", (_event, base: string) => db.uniqueBookTitle(base));
 
   handle("db:update-book-original-path", (_event, payload: { bookId: string; originalPath: string }) =>
     db.updateBookOriginalPath(payload.bookId, payload.originalPath),

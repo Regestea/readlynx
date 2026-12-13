@@ -21,7 +21,6 @@ import type {
   CreateReadingBookResult,
   CreateTranslatedBookPayload,
   GetBookResult,
-  RefreshBookSourcePayload,
   RendererCleanupEvent,
   SaveDocumentPayload,
   UpdateBookPayload,
@@ -100,15 +99,9 @@ export class DbWorkerClient {
     return this.exec("find-book-by-source-hash", { fileHash, fileSize });
   }
 
-  /** Finds the book originally picked from this OS path. */
-  findBookByOriginalPath(originalPath: string): Promise<BookSourceLookupResult | null> {
-    return this.exec("find-book-by-original-path", originalPath);
-  }
-
-  /** Replaces a book's stored copy after its outside file changed (drops
-   *  stale translations and resets the reading position). */
-  refreshBookSource(payload: RefreshBookSourcePayload): Promise<boolean> {
-    return this.exec("refresh-book-source", payload);
+  /** First title derived from `base` that no book holds yet (`base (2)`…). */
+  uniqueBookTitle(base: string): Promise<string> {
+    return this.exec("book-unique-title", base);
   }
 
   /** Remembers a new pick location for the same content (renamed copy). */

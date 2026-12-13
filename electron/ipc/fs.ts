@@ -127,27 +127,6 @@ export function registerFsIpc({ getStore, emitCleanupEvent }: FsIpcDeps) {
     }
   });
 
-  /** Overwrites an already-imported store copy (`books/<uuid>.ext`) with the
-   *  current bytes of an outside file — used when the user edited the file
-   *  and reopened it. Only touches keys inside the books bucket. */
-  ipcMain.handle(
-    "fs:replace-source",
-    async (_event, options: { storedPath: string; sourcePath: string }) => {
-      try {
-        if (!options.storedPath.startsWith("books/")) return false;
-        const fileName = options.storedPath.slice("books/".length);
-        const fs = await import("node:fs/promises");
-        const sourceData = await fs.readFile(options.sourcePath);
-        if (sourceData.byteLength <= 0 || sourceData.byteLength > MAX_OPEN_FILE_BYTES) return false;
-        const store = getStore();
-        store.put("books", fileName, sourceData);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-  );
-
   /** Deletes an already-imported store copy (`books/<uuid>.ext`) that never
    *  got its book row — the cleanup for a failed `create-reading-book` after
    *  a successful `fs:import-source`, so a rejected import leaves no orphan

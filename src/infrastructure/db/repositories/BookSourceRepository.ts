@@ -55,33 +55,6 @@ export class BookSourceRepository {
       .get(fileHash, fileSize) as BookSourceLookupResult | undefined;
   }
 
-  /** Finds the book originally picked from this OS path (used to detect an
-   *  edited file whose content changed but whose location did not). */
-  findByOriginalPath(originalPath: string): BookSourceLookupResult | undefined {
-    return this.db
-      .prepare(
-        `SELECT s.*, COALESCE(b.temporary, 0) AS temporary
-         FROM BookSources s
-         LEFT JOIN Books b ON b.id = s.bookId
-         WHERE s.originalPath = ?
-         LIMIT 1`,
-      )
-      .get(originalPath) as BookSourceLookupResult | undefined;
-  }
-
-  /** Points the book at a replacement copy (same book, new content): swaps
-   *  the stored path and refreshes the content identity. */
-  updateIdentity(
-    bookId: string,
-    fields: { filePath: string; fileHash: string | null; fileSize: number | null; originalPath: string | null },
-  ): void {
-    this.db
-      .prepare(
-        "UPDATE BookSources SET filePath = ?, fileHash = ?, fileSize = ?, originalPath = ? WHERE bookId = ?",
-      )
-      .run(fields.filePath, fields.fileHash, fields.fileSize, fields.originalPath, bookId);
-  }
-
   /** Remembers a new pick location without touching anything else (e.g. the
    *  same content opened from a renamed copy). */
   updateOriginalPath(bookId: string, originalPath: string): void {

@@ -237,55 +237,6 @@ function handleCreateReadingBook(payload: CreateReadingBookPayload): { bookId: s
   return { bookId };
 }
 
-/** Points an existing book at replacement content (the user edited the file
- *  outside the app and reopened it): swaps the stored copy reference and
- *  its identity, drops the now-stale cached translations (rows + images)
- *  and resets the reading position while keeping the title and reader
- *  preferences. Returns false when the book does not exist. */
-function handleRefreshBookSource(payload: {
-  bookId: string;
-  sourcePath: string;
-  fileHash: string | null;
-  fileSize: number | null;
-  originalPath: string | null;
-}): boolean {
-  const book = books.findById(payload.bookId);
-  if (!book) return false;
-  const previous = bookSources.findByBookId(payload.bookId);
-  db.transaction(() => {
-    bookSources.updateIdentity(payload.bookId, {
-      filePath: payload.sourcePath,
-      fileHash: payload.fileHash,
-      fileSize: payload.fileSize,
-      originalPath: payload.originalPath,
-    });
-    // A re-import gives the book a fresh store key; the old copy it just
-    // stopped referencing goes through the journal too.
-    if (previous && previous.filePath !== payload.sourcePath) {
-      emitCleanupEvent(db, "remove-files", { paths: [previous.filePath] });
-    }
-    db.prepare("DELETE FROM Translations WHERE bookId = ?").run(payload.bookId);
-    // The old images are unreferenced as soon as these rows die; the
-    // removal rides in the same transaction so a crash here replays it.
-    emitCleanupEvent(db, "remove-translation-images", { bookId: payload.bookId });
-    db.prepare(
-      `UPDATE ReadingState SET
-         currentPage = 1,
-         currentChapter = '',
-         totalPages = 0,
-         totalChapters = 0,
-         progressPercent = 0,
-         maxProgress = 0,
-         finished = 0,
-         lastOpenedAt = datetime('now'),
-         updatedAt = datetime('now')
-       WHERE bookId = ?`,
-    ).run(payload.bookId);
-  })();
-  processCleanupEvents({ db, store });
-  return true;
-}
-
 function handleSaveDocument(payload: SaveDocumentPayload): { documentId: string } | null {
   const { bookId, title, coverImage, contentJson, settings } = payload;
   const book = books.findById(bookId);
@@ -371,18 +322,7 @@ const handlers: Record<string, (payload: unknown) => unknown> = {
     const { fileHash, fileSize } = payload as { fileHash: string; fileSize: number };
     return bookSources.findByHash(fileHash, fileSize) ?? null;
   },
-  "find-book-by-original-path": (payload) =>
-    bookSources.findByOriginalPath(payload as string) ?? null,
-  "refresh-book-source": (payload) =>
-    handleRefreshBookSource(
-      payload as {
-        bookId: string;
-        sourcePath: string;
-        fileHash: string | null;
-        fileSize: number | null;
-        originalPath: string | null;
-      },
-    ),
+  "book-unique-title": (payload) => books.uniqueTitle(payload as string),
   "update-book-original-path": (payload) => {
     const { bookId, originalPath } = payload as { bookId: string; originalPath: string };
     bookSources.updateOriginalPath(bookId, originalPath);
