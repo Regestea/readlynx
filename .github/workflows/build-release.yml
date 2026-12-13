@@ -78,7 +78,11 @@ jobs:
         if: matrix.platform == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          # elfutils ships eu-strip/eu-elfcompress: flatpak-builder strips
+          # debuginfo from the bundled ELF files during cleanup and fails
+          # without it (it is only a *recommended* dep of flatpak-builder,
+          # which --no-install-recommends drops).
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder elfutils
           flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak install --user -y flathub \
             org.freedesktop.Platform//25.08 \
