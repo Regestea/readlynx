@@ -9,11 +9,22 @@ import styles from "./updates.module.css";
 /** Manual counterpart to the sidebar button: the current version, the last
  *  answer from GitHub, and a way to install without hunting for the sidebar. */
 export function UpdatesSection() {
-  const { check, hasUpdate, phase, progress, openDialog, checkNow } = useUpdater();
+  const { check, hasUpdate, phase, progress, openDialog, checkNow, disabledReason } = useUpdater();
 
   const result = check.kind === "done" ? check.result : null;
   const busy = phase !== null;
   const update = hasUpdate ? result : null;
+
+  /** Status line for a build that cannot update itself. Rendered instead of
+   *  the check result, because in those builds no check is ever meaningful —
+   *  saying "You are on the latest version" after a check that never compared
+   *  anything would be a lie. */
+  const disabledStatus =
+    disabledReason === "flatpak"
+      ? "Updates are delivered by Flathub."
+      : disabledReason === "dev"
+        ? "Update checks are off in this build."
+        : null;
 
   return (
     <Card className={styles.section}>
@@ -25,9 +36,11 @@ export function UpdatesSection() {
           <h2 className={styles.sectionTitle}>Updates</h2>
         </div>
         <p className={styles.sectionDesc}>
-          New ReadLynx builds are published on the project&apos;s GitHub releases. When one shows
-          up you can download and install it straight from here — your library and settings are
-          kept.
+          {disabledStatus
+            ? disabledReason === "flatpak"
+              ? "This build is installed as a Flatpak. Your software centre delivers updates — ReadLynx does not update itself."
+              : "This is an unpackaged development build, so update checks are skipped."
+            : "New ReadLynx builds are published on the project's GitHub releases. When one shows up you can download and install it straight from here — your library and settings are kept."}
         </p>
       </div>
 
@@ -37,16 +50,17 @@ export function UpdatesSection() {
             {result ? `Version ${result.currentVersion}` : "Version"}
           </span>
           <span className={styles.rowStatus} role="status">
-            {check.kind === "checking" && "Checking for updates…"}
-            {check.kind === "error" && (
+            {disabledStatus ??
+              (check.kind === "checking" && "Checking for updates…")}
+            {!disabledStatus && check.kind === "error" && (
               <span className={styles.rowError}>
                 <TriangleAlert size={14} strokeWidth={1.8} aria-hidden="true" />
                 {check.message}
               </span>
             )}
-            {check.kind === "done" && update && `Version ${update.latestVersion} is available.`}
-            {check.kind === "done" && !update && "You are on the latest version."}
-            {check.kind === "idle" && "No check has run yet."}
+            {!disabledStatus && check.kind === "done" && update && `Version ${update.latestVersion} is available.`}
+            {!disabledStatus && check.kind === "done" && !update && "You are on the latest version."}
+            {!disabledStatus && check.kind === "idle" && "No check has run yet."}
           </span>
         </div>
 
@@ -68,6 +82,10 @@ export function UpdatesSection() {
             <ArrowUp size={16} strokeWidth={1.8} aria-hidden="true" />
             Install update
           </Button>
+        ) : disabledStatus ? (
+          // Nothing to check and nothing to install: a button that only
+          // re-asks a question already answered would be noise.
+          <span />
         ) : (
           <Button
             variant="secondary"

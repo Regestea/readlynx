@@ -278,8 +278,12 @@ declare global {
         writeText(text: string): Promise<boolean>;
       };
       updater: {
+        /** Why self-update is off in this build — `"dev"`, `"flatpak"`, or
+         *  null when the running build installs its own updates. Answered
+         *  without touching the network. */
+        disabledReason(): Promise<"dev" | "flatpak" | null>;
         /** Asks GitHub for the newest published release and compares it with
-         *  the running build. `disabled` is true in a dev run. */
+         *  the running build. `disabled` is true in a dev run or a Flatpak. */
         check(): Promise<UpdateCheckResult>;
         /** Downloads the build the last check picked, verifies its sha256 and
          *  installs it. Takes no arguments: the target is chosen in the main

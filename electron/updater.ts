@@ -6,6 +6,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { fetchWithLog } from "./httpLog.ts";
+import { isFlatpak } from "./flatpak.ts";
 import type {
   UpdateAsset,
   UpdateCheckResult,
@@ -239,8 +240,12 @@ async function fetchLatestRelease(): Promise<GithubRelease> {
 export async function checkForUpdates(): Promise<UpdateCheckResult> {
   const currentVersion = app.getVersion();
 
-  // A dev run carries the placeholder `0.0.0`, which every release beats.
-  if (!app.isPackaged) {
+  // Two builds must never offer a self-install:
+  //  - a dev run, whose placeholder `0.0.0` makes every release look newer;
+  //  - a Flatpak, which Flathub updates. The sandbox cannot swap its own
+  //    files anyway, so the best this path could do is download ~200 MB of
+  //    AppImage the user then has to install by hand *outside* the sandbox.
+  if (!app.isPackaged || isFlatpak()) {
     checked = {
       disabled: true,
       currentVersion,
@@ -333,6 +338,9 @@ function updateCacheDir(): string {
  *  installed by hand. Best-effort throughout — a file the OS still holds open is
  *  left alone and picked up by a later run. */
 export function pruneUpdateCache(): void {
+  // A Flatpak build never downloads an installer (see `checkForUpdates`), so
+  // there is never anything in its update folder to prune.
+  if (isFlatpak()) return;
   const directory = updateCacheDir();
   let names: string[];
   try {
@@ -614,7 +622,9 @@ export async function installUpdate(
       ok: false,
       restarting: false,
       message: "",
-      error: "There is no update to install.",
+      error: isFlatpak()
+        ? "This build is installed as a Flatpak — updates come from Flathub."
+        : "There is no update to install.",
     };
   }
   const asset = result.asset;

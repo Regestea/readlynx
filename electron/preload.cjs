@@ -156,6 +156,9 @@ contextBridge.exposeInMainWorld("readlynx", {
     writeText: (text) => ipcRenderer.invoke("clipboard:write-text", text),
   },
   updater: {
+    /** Why self-update is off in this build — `"dev"`, `"flatpak"`, or null
+     *  when the running build can install its own updates. Needs no network. */
+    disabledReason: () => ipcRenderer.invoke("updater:disabled-reason"),
     check: () => ipcRenderer.invoke("updater:check"),
     /** Downloads, verifies and installs the build the last check picked. Takes
      * no arguments on purpose: the target is decided in the main process. */

@@ -15,6 +15,10 @@ export type UpdateInstallPhase = "downloading" | "verifying" | "installing";
 
 export interface UpdaterController {
   check: UpdateCheckState;
+  /** Why this build cannot update itself (`"dev"` / `"flatpak"`), or null when
+   *  it can. Pulled once on mount — the answer needs no network, so the UI is
+   *  correct from the first frame instead of after the startup check. */
+  disabledReason: "dev" | "flatpak" | null;
   /** True when the newest release is newer than the running build. */
   hasUpdate: boolean;
   phase: UpdateInstallPhase | null;

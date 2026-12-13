@@ -77,11 +77,17 @@ linux:
   # menus get a crisp icon instead of a runtime downscale of one 1024px image.
   icon: src/assets/icon/icons
   # Electron reports the app id / WM_CLASS from `desktopName` in package.json
-  # ("ReadLynx.desktop"). Desktop environments match that against the INSTALLED
-  # .desktop file NAME — on Wayland (GNOME/KDE default) a mismatch means a
-  # generic taskbar icon for the running app even though the icon files are
-  # installed. `syncDesktopName` names the .desktop file accordingly.
+  # ("io.github.regestea.ReadLynx.desktop"). Desktop environments match that
+  # against the INSTALLED .desktop file NAME — on Wayland (GNOME/KDE default)
+  # a mismatch means a generic taskbar icon for the running app even though
+  # the icon files are installed. `syncDesktopName` names the .desktop file
+  # accordingly. The Flatpak (packaging/flatpak/) uses the same id for its
+  # own desktop file, so one value serves every Linux target.
   syncDesktopName: true
+  # The Flatpak is deliberately NOT one of these targets: it is built by
+  # flatpak-builder from the linux-unpacked bundle these targets share
+  # (packaging/flatpak/, invoked by the release workflow), because it needs
+  # its own app id, sandbox permissions and AppStream metainfo.
   target:
     - AppImage
     - deb

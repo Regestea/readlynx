@@ -19,6 +19,7 @@ const REPEAT_INTERVAL_MS = 6 * 60 * 60 * 1000;
 export function UpdaterProvider({ children }: { children: ReactNode }) {
   const toast = useToast();
   const [check, setCheck] = useState<UpdateCheckState>({ kind: "idle" });
+  const [disabledReason, setDisabledReason] = useState<"dev" | "flatpak" | null>(null);
   const [phase, setPhase] = useState<UpdateInstallPhase | null>(null);
   const [progress, setProgress] = useState<UpdateProgress | null>(null);
   const [message, setMessage] = useState<string | null>(null);
@@ -32,6 +33,15 @@ export function UpdaterProvider({ children }: { children: ReactNode }) {
       setPhase(next.phase);
       setProgress(next);
     });
+  }, []);
+
+  // Resolved once, before the first check: a Flatpak or a dev build must be
+  // labelled as such even in the four seconds before GitHub is asked.
+  useEffect(() => {
+    void window.readlynx?.updater
+      .disabledReason()
+      .then(setDisabledReason)
+      .catch(() => undefined);
   }, []);
 
   const checkNow = useCallback(
@@ -121,6 +131,7 @@ export function UpdaterProvider({ children }: { children: ReactNode }) {
   const value = useMemo<UpdaterController>(
     () => ({
       check,
+      disabledReason,
       hasUpdate: check.kind === "done" && check.result.updateAvailable,
       phase,
       progress,
@@ -133,7 +144,7 @@ export function UpdaterProvider({ children }: { children: ReactNode }) {
       cancel,
       openReleases,
     }),
-    [check, phase, progress, message, dialogOpen, checkNow, install, cancel, openReleases],
+    [check, disabledReason, phase, progress, message, dialogOpen, checkNow, install, cancel, openReleases],
   );
 
   return (

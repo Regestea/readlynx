@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "description": "ReadLynx - a modern reading app",
   "license": "MIT",
-  "desktopName": "ReadLynx.desktop",
+  "desktopName": "io.github.regestea.ReadLynx.desktop",
   "author": {
     "name": "Regestea",
     "email": "readlynx@users.noreply.github.com"

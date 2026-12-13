@@ -64,6 +64,34 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: false
 
+      # The Flatpak repacks the linux-unpacked bundle the step above just
+      # produced. Runtime/BaseApp downloads are cached between runs; the
+      # build itself is cheap because nothing is compiled.
+      - name: Cache Flatpak runtimes
+        if: matrix.platform == 'Linux'
+        uses: actions/cache@v4
+        with:
+          path: ~/.local/share/flatpak
+          key: flatpak-runtimes-25.08
+
+      - name: Build Flatpak
+        if: matrix.platform == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user -y flathub \
+            org.freedesktop.Platform//25.08 \
+            org.freedesktop.Sdk//25.08 \
+            org.electronjs.Electron2.BaseApp//25.08
+          flatpak-builder --user --force-clean \
+            --repo=release/flatpak-repo \
+            release/flatpak-build \
+            packaging/flatpak/io.github.regestea.ReadLynx.yml
+          flatpak build-bundle release/flatpak-repo \
+            "release/ReadLynx-${{ needs.version.outputs.version }}-x86_64.flatpak" \
+            io.github.regestea.ReadLynx
+
       - name: Upload installers
         uses: actions/upload-artifact@v7
         with:
@@ -74,6 +102,7 @@ jobs:
             release/*.zip
             release/*.AppImage
             release/*.deb
+            release/*.flatpak
           if-no-files-found: error
           retention-days: 1
 

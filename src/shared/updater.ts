@@ -19,8 +19,11 @@ export interface UpdateAsset {
 
 /** Answer to "is there anything newer than what is running?". */
 export interface UpdateCheckResult {
-  /** True in an unpackaged dev run, where the placeholder `0.0.0` version in
-   *  package.json would make every release look newer. */
+  /** True when this build must never offer a self-install: an unpackaged dev
+   *  run (the placeholder `0.0.0` version in package.json would make every
+   *  release look newer) or a Flatpak (updates arrive through Flathub, and
+   *  the sandbox cannot swap its own files anyway). The renderer learns the
+   *  exact reason from `updater.disabledReason()`. */
   disabled: boolean;
   currentVersion: string;
   /** Newest published tag, even when it is not newer than the running build. */

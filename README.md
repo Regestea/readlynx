@@ -72,7 +72,7 @@ Export both your original books and their translations to **PDF**, **DOCX**, **E
 - **File associations** — double-click any `.pdf`, `.epub`, or `.md` to import it
 - **Detachable tabs** — split a book into its own window and read side by side
 - **Backup & Restore** — one `.zip` file containing your entire library, covers, and translations
-- **In-app updates** — checksum-verified installers pulled from GitHub Releases
+- **In-app updates** — checksum-verified installers pulled from GitHub Releases (Flatpak builds update outside the app instead)
 
 ## Requirements
 
@@ -90,6 +90,26 @@ Export both your original books and their translations to **PDF**, **DOCX**, **E
 4. For AI features (translation, chat, inline editing), open **Settings → AI Models** and add a provider. ReadLynx works with any OpenAI-compatible endpoint, including Google Gemini, OpenRouter, OpenAI, and custom URLs.
 
 Your API keys are stored locally and are only ever sent to the provider you configured.
+
+### Linux install options
+
+The Linux release ships three builds of the same app:
+
+- **AppImage** — one file, runs on any distribution, updates itself in-app.
+- **deb** — system-wide install for Debian/Ubuntu.
+- **Flatpak** — sandboxed install for any distribution with Flatpak available.
+
+To install the Flatpak bundle from the [Releases page](https://github.com/Regestea/readlynx/releases):
+
+```bash
+# one-time: the Flathub remote provides the runtime the bundle depends on
+flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+flatpak install --user ./ReadLynx-<version>-x86_64.flatpak
+```
+
+ReadLynx then shows up in your application menu like any other app. Flatpak builds update outside the app — through Flathub once published there, or by installing a newer bundle from the Releases page — so the in-app updater is disabled for them.
+
+**Migrating from the deb or AppImage:** the Flatpak keeps its data inside the sandbox (`~/.var/app/io.github.regestea.ReadLynx/`), so an existing library is not picked up automatically. Use **Backup & Restore** in your current install to export a `.zip`, then import it in the Flatpak.
 
 ## Privacy
 

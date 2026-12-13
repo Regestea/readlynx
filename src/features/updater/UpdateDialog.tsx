@@ -49,6 +49,7 @@ function formatEta(seconds: number): string {
 export function UpdateDialog() {
   const {
     check,
+    disabledReason,
     phase,
     progress,
     message,
@@ -59,6 +60,16 @@ export function UpdateDialog() {
     cancel,
     openReleases,
   } = useUpdater();
+
+  /** One sentence explaining why this build never updates itself, or null when
+   *  it does — shared by the pre-check body and the post-check hint so the two
+   *  can never disagree. */
+  const disabledNote =
+    disabledReason === "flatpak"
+      ? "This build is installed as a Flatpak, so Flathub keeps it up to date — open your software centre to get the newest version."
+      : disabledReason === "dev"
+        ? "This is an unpackaged development build, so update checks are skipped."
+        : null;
 
   const result = check.kind === "done" ? check.result : null;
   const update = result?.updateAvailable ? result : null;
@@ -76,7 +87,7 @@ export function UpdateDialog() {
   const title = (() => {
     if (busy) return phase === "downloading" ? "Downloading update" : "Installing update";
     if (check.kind === "error") return "Could not check for updates";
-    if (result?.disabled) return "Updates";
+    if (result?.disabled || (disabledReason && check.kind === "idle")) return "Updates";
     if (update) return "Update available";
     if (check.kind === "done") return "ReadLynx is up to date";
     return "Check for updates";
@@ -101,8 +112,9 @@ export function UpdateDialog() {
         </>
       );
     }
-    // An unpackaged dev run never has an update to offer, so it gets no actions.
-    if (result?.disabled) {
+    // A build that cannot update itself (dev run, Flatpak) never has an update
+    // to offer, so it gets no actions beyond closing — the body says why.
+    if (disabledReason || result?.disabled) {
       return (
         <Button variant="secondary" onClick={handleClose}>
           Close
@@ -167,8 +179,8 @@ export function UpdateDialog() {
     <Modal open={dialogOpen} onClose={handleClose} title={title} footer={footer}>
       {check.kind === "idle" && (
         <p className={styles.lead}>
-          ReadLynx looks for new versions on GitHub and installs them for you. Check now to see
-          whether there is anything newer than the build you are running.
+          {disabledNote ??
+            "ReadLynx looks for new versions on GitHub and installs them for you. Check now to see whether there is anything newer than the build you are running."}
         </p>
       )}
 
@@ -203,11 +215,11 @@ export function UpdateDialog() {
         </div>
       )}
 
-      {result?.disabled && (
+      {result?.disabled && (disabledNote ?? (
         <p className={styles.hint}>
           This is an unpackaged development build, so update checks are skipped.
         </p>
-      )}
+      ))}
 
       {update && (
         <>
