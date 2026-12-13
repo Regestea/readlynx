@@ -7,6 +7,7 @@ import { registerAiIpc } from "./ipc/ai.ts";
 import { registerBackupIpc } from "./ipc/backup.ts";
 import { registerClipboardIpc } from "./ipc/clipboard.ts";
 import { registerCoverProtocol, registerCoversIpc } from "./ipc/covers.ts";
+import { guardDocumentLinks } from "./externalLinks.ts";
 import { registerTranslationImageProtocol, registerTranslationImagesIpc } from "./ipc/translationImages.ts";
 import { registerDbIpc } from "./ipc/db.ts";
 import { registerFsIpc } from "./ipc/fs.ts";
@@ -173,6 +174,11 @@ async function createWindow(role: WindowContext["role"] = "main", bookId: string
   }
 
   watchWindowState(win);
+
+  // Links inside a document (PDF annotation, EPUB anchor, Markdown `<a>`) go
+  // to the system browser; registered before the first load so a click on the
+  // very first page is already covered.
+  guardDocumentLinks(win);
 
   win.once("ready-to-show", () => {
     win.show();
