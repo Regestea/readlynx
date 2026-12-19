@@ -12,8 +12,6 @@ Downloads for Windows, macOS, and Linux · video tutorial · full feature tour �
 
 [Download](https://regestea.github.io/readlynx-web/en/#download) · [Tutorial](https://regestea.github.io/readlynx-web/en/#tutorial) · [Features](https://regestea.github.io/readlynx-web/en/#features) · [Guide](https://regestea.github.io/readlynx-web/en/#guide) · [FAQ](https://regestea.github.io/readlynx-web/en/#faq) · [فارسی](https://regestea.github.io/readlynx-web/fa/)
 
-[![Donate](https://img.shields.io/badge/❤️%20Donate-Support%20ReadLynx-ff69b4?style=for-the-badge)](https://donofa.com/regestea)
-
 </div>
 
 ReadLynx is a free, open-source desktop reading and writing app for Windows, macOS, and Linux. It brings your library, a distraction-free reader, a long-form editor, and AI-powered translation together in a single offline-first window.

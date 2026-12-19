@@ -32,7 +32,6 @@
   <url type="bugtracker">https://github.com/Regestea/readlynx/issues</url>
   <url type="vcs-browser">https://github.com/Regestea/readlynx</url>
   <url type="privacy-policy">https://github.com/Regestea/readlynx/blob/main/PRIVACY.md</url>
-  <url type="donation">https://donofa.com/regestea</url>
   <provides>
     <binary>readlynx</binary>
   </provides>
