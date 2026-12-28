@@ -16,6 +16,13 @@ Downloads for Windows, macOS, and Linux · video tutorial · full feature tour �
 
 ReadLynx is a free, open-source desktop reading and writing app for Windows, macOS, and Linux. It brings your library, a distraction-free reader, a long-form editor, and AI-powered translation together in a single offline-first window.
 
+<div align="center">
+
+  <img src="./screenshots/readlynx-dark.png" alt="ReadLynx — dark theme" width="49%">
+  <img src="./screenshots/readlynx-light.png" alt="ReadLynx — light theme" width="49%">
+
+</div>
+
 ## Why ReadLynx?
 
 Most reading apps are either a browser tab, an ebook viewer, or an AI wrapper. ReadLynx is all three, sharing one library and one set of preferences:
